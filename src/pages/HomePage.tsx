@@ -13,6 +13,7 @@ interface Props {
   newRoutine: () => void;
   navigate: (page: "routines" | "exercises") => void;
   onEditRoutine: (routine: Routine) => void;
+  onDeleteRoutine: (routine: Routine) => void;
   begin: (items: RoutineItem[], title: string) => void;
   card: (exercise: Exercise, compact?: boolean) => ReactNode;
 }
@@ -21,6 +22,7 @@ export function HomePage({
   newRoutine,
   navigate,
   onEditRoutine,
+  onDeleteRoutine,
   begin,
   card,
 }: Props) {
@@ -102,6 +104,7 @@ export function HomePage({
                     onEditRoutine(r);
                   }}
                   onPlay={() => begin(r.items, r.name)}
+                  onDelete={() => onDeleteRoutine(r)}
                 />
               ))}
           </div>

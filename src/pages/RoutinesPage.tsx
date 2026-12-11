@@ -6,11 +6,13 @@ export function RoutinesPage({
   newRoutine,
   onEdit,
   begin,
+  onDelete,
 }: {
   library: { routines: Routine[] };
   newRoutine: () => void;
   onEdit: (r: Routine) => void;
   begin: (items: RoutineItem[], title: string) => void;
+  onDelete: (routine: Routine) => void;
 }) {
   return (
     <>
@@ -32,6 +34,7 @@ export function RoutinesPage({
               routine={r}
               onEdit={() => onEdit(r)}
               onPlay={() => begin(r.items, r.name)}
+              onDelete={() => onDelete(r)}
             />
           ))}
         </div>

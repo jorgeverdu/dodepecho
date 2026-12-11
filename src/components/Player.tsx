@@ -7,6 +7,7 @@ import {
   SkipForward,
   RotateCcw,
   ChevronsRight,
+  ChevronsLeft,
   Check,
   Music2,
 } from "lucide-react";
@@ -278,6 +279,14 @@ export function Player({
             </button>
           </div>
           <div className="secondary-transport">
+            <button
+              className="text-button"
+              aria-label="Ejercicio anterior"
+              disabled={!engine.current || complete || event.exercise === 0}
+              onClick={() => seekExercise(event.exercise - 1)}
+            >
+              <ChevronsLeft size={19} /> Ejercicio anterior
+            </button>
             <button
               className="text-button"
               disabled={!engine.current || complete}

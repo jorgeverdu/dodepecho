@@ -1083,11 +1083,14 @@ input[type="range"] {
 .secondary-transport {
   display: flex;
   justify-content: center;
-  gap: 22px;
+  flex-wrap: wrap;
+  gap: 0 16px;
   margin-top: 13px;
 }
 .secondary-transport .text-button {
   font-size: 0.72rem;
+  min-width: 0;
+  white-space: normal;
 }
 .practice-queue {
   padding: 20px 0;

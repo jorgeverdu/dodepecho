@@ -13,7 +13,7 @@ import type { Exercise, Library, Routine, RoutineItem } from "./types";
 import { instantiate } from "./types";
 import { initialLibrary } from "./data/catalog";
 import { loadLibrary, saveLibrary } from "./data/storage";
-import { upsertRoutine } from "./data/libraryMutations";
+import { removeRoutine, upsertRoutine } from "./data/libraryMutations";
 import { applyRoutineNumericDrafts, type RoutineNumericDraft } from "./data/routineNumericDrafts";
 import { validateConfig } from "./music/notes";
 import { ExerciseEditor } from "./components/ExerciseEditor";
@@ -179,6 +179,21 @@ export default function App() {
     }
   }
 
+  async function deleteRoutine(value: Routine) {
+    setNotice("");
+    const previous = libraryRef.current;
+    let removed: Library | undefined;
+    const saved = await persist((current) => {
+      removed = removeRoutine(current, value.id);
+      return removed;
+    });
+    if (saved) setNotice("Rutina eliminada");
+    else if (libraryRef.current === removed) {
+      libraryRef.current = previous;
+      setLibrary(previous);
+    }
+  }
+
   function begin(items: RoutineItem[], title: string) {
     const error = items.map((i) => validateConfig(i, i.pattern)).find(Boolean);
     if (error || !items.length) {
@@ -332,6 +347,7 @@ export default function App() {
                 setPage("routines");
               }}
               begin={begin}
+              onDeleteRoutine={deleteRoutine}
               card={card}
             />
           ) : page === "exercises" ? (
@@ -346,6 +362,7 @@ export default function App() {
               newRoutine={newRoutine}
               onEdit={(r) => setRoutine(structuredClone(r))}
               begin={begin}
+              onDelete={deleteRoutine}
             />
           ) : (
             <SettingsPage

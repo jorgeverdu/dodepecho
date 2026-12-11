@@ -208,6 +208,53 @@ describe("Reproducción", () => {
     expect(reference(1).reference!.midi).toBe(60);
     engine.dispose();
   });
+  it("Ejercicio anterior vuelve desde el tercero y el segundo al 3–2–1 con su nota de ataque", async () => {
+    const { driver } = fixture();
+    const items = [48, 50, 52].map((start) => ({
+      ...instantiate(initialLibrary().exercises[0]),
+      start,
+      lower: 48,
+      upper: 60,
+      bpm: 80,
+    }));
+    const timeline = buildTimeline(items);
+    const engine = new PlaybackEngine(timeline, driver, vi.fn());
+    await engine.play();
+    const checkDestination = async (exercise: number) => {
+      vi.mocked(driver.play).mockClear();
+      vi.mocked(driver.click).mockClear();
+      await engine.seekExercise(exercise);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(engine.snapshot().event).toMatchObject({
+        exercise,
+        phase: "countdown",
+        count: 3,
+      });
+      await vi.advanceTimersByTimeAsync(2 * 60 / items[exercise].bpm * 1000);
+      const countOne = timeline.events.find((event) =>
+        event.exercise === exercise && event.count === 1,
+      )!;
+      expect(engine.snapshot().event).toMatchObject({ exercise, count: 1 });
+      expect(vi.mocked(driver.click).mock.calls).toHaveLength(3);
+      expect(vi.mocked(driver.play).mock.calls).toHaveLength(1);
+      expect(vi.mocked(driver.play).mock.calls[0][0]).toBe(
+        countOne.reference?.midi,
+      );
+      expect(vi.mocked(driver.play).mock.calls[0][2]).toBeCloseTo(
+        countOne.reference!.gate,
+      );
+    };
+    await checkDestination(2);
+    await checkDestination(1);
+    await checkDestination(0);
+    await checkDestination(1); // Siguiente ejercicio sigue usando su countdown.
+    await checkDestination(1); // Reiniciar ejercicio vuelve a producirlo.
+    vi.mocked(driver.click).mockClear();
+    await engine.seek(1, 1);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(driver.click).not.toHaveBeenCalled();
+    engine.dispose();
+  });
 });
 
 describe("Metrónomo en el scheduler", () => {

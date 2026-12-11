@@ -12,6 +12,13 @@ export function upsertRoutine(library: Library, routine: Routine): Library {
   };
 }
 
+export function removeRoutine(library: Library, id: string): Library {
+  return {
+    ...library,
+    routines: library.routines.filter((entry) => entry.id !== id),
+  };
+}
+
 export function updateRoutineItem(
   routine: Routine,
   id: string,

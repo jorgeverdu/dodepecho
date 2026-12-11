@@ -3,7 +3,7 @@ import { it, expect } from "vitest";
 import { loadLibrary, saveLibrary } from "./storage";
 import { instantiate } from "../types";
 import { buildTimeline } from "../audio/timeline";
-import { updateRoutineItem, upsertRoutine } from "./libraryMutations";
+import { removeRoutine, updateRoutineItem, upsertRoutine } from "./libraryMutations";
 import { LEGATO_ARTICULATION, STACCATO_ARTICULATION } from "../music/timing";
 it("persiste rutinas, ejercicios, favoritos y ajustes sin mutar sus copias", async () => {
   const library = await loadLibrary();
@@ -319,4 +319,32 @@ it("guarda cambios consecutivos en dos instancias de una rutina existente tras o
   expect(reopened).toEqual(stored.routines[0]);
   expect(reopened.items[0].id).toBe(first.id);
   expect(reopened.items[1].id).toBe(second.id);
+});
+
+it("elimina solo la rutina elegida y conserva las demás tras recargar", async () => {
+  const { initialLibrary } = await import("./catalog");
+  const library = initialLibrary();
+  const first = {
+    id: "delete-one",
+    name: "Una",
+    items: [instantiate(library.exercises[0])],
+    updatedAt: 1,
+  };
+  const second = {
+    id: "keep-two",
+    name: "Dos",
+    items: [instantiate(library.exercises[1])],
+    updatedAt: 2,
+  };
+  library.routines = [first, second];
+  library.exercises[0].favorite = true;
+  library.settings.theme = "dark";
+  await saveLibrary(library);
+  const updated = removeRoutine(await loadLibrary(), first.id);
+  expect(updated.routines).toEqual([second]);
+  await saveLibrary(updated);
+  const reloaded = await loadLibrary();
+  expect(reloaded.routines).toEqual([second]);
+  expect(reloaded.exercises).toEqual(library.exercises);
+  expect(reloaded.settings).toEqual(library.settings);
 });
